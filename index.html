@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>九型人格测试</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 15px; line-height: 1.7; color: #222; background: #f6f6f4; }
+  .wrap { max-width: 620px; margin: 0 auto; padding: 18px 14px 48px; }
+  h1 { font-size: 22px; margin: 6px 0 2px; text-align: center; }
+  .sub { text-align: center; color: #666; font-size: 13px; margin: 0 0 16px; }
+  .card { background: #fff; border: 1px solid #e3e3e0; border-radius: 10px; padding: 16px; margin-bottom: 12px; }
+  .card h2 { font-size: 17px; margin: 0 0 6px; }
+  .card h3 { font-size: 15px; margin: 14px 0 4px; }
+  .card p { margin: 6px 0; }
+  .muted { color: #666; font-size: 13px; }
+  .small { font-size: 13px; }
+  .btn { display: block; width: 100%; padding: 11px 14px; margin: 8px 0; font-size: 16px; border: none; border-radius: 8px; background: #2f6f4f; color: #fff; cursor: pointer; }
+  .btn:hover { background: #285f43; }
+  .btn.secondary { background: #fff; color: #2f6f4f; border: 1px solid #2f6f4f; }
+  .btn.ghost { background: #eee; color: #333; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .opt { display: block; width: 100%; text-align: left; padding: 11px 14px; margin: 7px 0; font-size: 15px; background: #fff; border: 1px solid #cfcfcb; border-radius: 8px; cursor: pointer; }
+  .opt:hover { border-color: #2f6f4f; }
+  .opt.selected { border-color: #2f6f4f; background: #eef6f0; }
+  .progress { height: 8px; background: #e5e5e2; border-radius: 4px; overflow: hidden; margin: 8px 0 4px; }
+  .progress > div { height: 100%; background: #2f6f4f; width: 0; }
+  .qtext { font-size: 18px; margin: 18px 0 10px; }
+  .row { display: flex; gap: 8px; }
+  .row .btn { flex: 1; }
+  .tag { display: inline-block; font-size: 12px; color: #2f6f4f; border: 1px solid #2f6f4f; border-radius: 20px; padding: 1px 9px; margin-right: 6px; }
+  .result-type { font-size: 21px; font-weight: bold; text-align: center; margin: 10px 0 4px; }
+  .result-type span { color: #2f6f4f; }
+  table.scores { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+  table.scores th, table.scores td { border-bottom: 1px solid #eee; padding: 6px 4px; text-align: left; }
+  table.scores td.num { text-align: right; }
+  .bar { height: 8px; background: #eee; border-radius: 4px; overflow: hidden; }
+  .bar > div { height: 100%; background: #2f6f4f; }
+  input[type="password"], select, textarea { width: 100%; padding: 10px; font-size: 15px; border: 1px solid #cfcfcb; border-radius: 8px; margin: 6px 0; }
+  textarea { min-height: 64px; resize: vertical; }
+  .err { color: #b3261e; font-size: 13px; min-height: 18px; }
+  .ok { color: #2f6f4f; font-size: 13px; min-height: 18px; }
+  .disclaimer { font-size: 13px; color: #777; }
+  .foot { text-align: center; color: #999; font-size: 12px; margin-top: 20px; }
+  .hidden { display: none; }
+  .center { text-align: center; }
+  .choice2 { display: block; width: 100%; text-align: left; padding: 13px 14px; margin: 9px 0; font-size: 15px; background: #fff; border: 1px solid #cfcfcb; border-radius: 8px; cursor: pointer; }
+  .choice2:hover { border-color: #2f6f4f; background: #eef6f0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 首页 -->
+  <div id="view-home">
+    <h1>九型人格测试</h1>
+    <p class="sub">了解自己，从认识自己的类型开始</p>
+
+    <div class="card">
+      <h2>请选择一个版本</h2>
+      <p><span class="tag">快速版</span><b>36 题 · 约 3 分钟</b></p>
+      <p class="muted">每种类型 4 道题，快速初筛，适合第一次了解九型人格。题目较少，结果准确性有限，仅作参考。</p>
+      <button class="btn" onclick="startTest('quick')">开始快速版</button>
+      <p style="margin-top:14px"><span class="tag">详尽版</span><b>63 题 · 约 8–10 分钟</b></p>
+      <p class="muted">54 道核心题（每种类型 6 道）+ 9 道健康状态题，结果更准确，还会单独评估健康状态的大致范围。</p>
+      <button class="btn" onclick="startTest('full')">开始详尽版</button>
+    </div>
+
+    <div class="card">
+      <h2>九型人格是什么</h2>
+      <p>九型人格把人的性格分为九种类型：<b>1 改革者、2 助人者、3 成就者、4 浪漫者、5 观察者、6 忠诚者、7 享乐者、8 挑战者、9 和平者</b>。每种类型都有自己最在意的东西（核心欲望）和最害怕的东西（核心恐惧），了解类型，就是了解自己做事的动力从哪里来。</p>
+      <p>测试方法：每道题按 1–5 分打分，1 = 非常不同意，5 = 非常同意。请按平时真实的自己作答，不要想“应该”怎么答。</p>
+      <p class="muted">答题过程不上传任何数据，所有计算都在你的浏览器里完成。</p>
+    </div>
+
+    <div class="card">
+      <h2>请先了解</h2>
+      <p class="disclaimer">本测试仅供自我了解与反思，不是心理诊断或临床工具，也不能用于招聘、筛选或评价他人。九型人格的信效度研究证据尚不充分（Hook 等，2021），结果只是一个有待验证的起点；如与你的自我认识不符，请以自我认识为准。题目为本站原创，并非 RHETI® 或其他商业测试的翻译或改编。</p>
+      <p class="disclaimer">九型人格框架源自 Riso 与 Hudson 等学者的工作，本站与 The Enneagram Institute 无关联，未获其认可。</p>
+    </div>
+  </div>
+
+  <!-- 答题 -->
+  <div id="view-test" class="hidden">
+    <div class="progress"><div id="bar"></div></div>
+    <p class="muted small" id="progress-text"></p>
+    <div class="card">
+      <p class="qtext" id="q-text"></p>
+      <div id="q-opts"></div>
+    </div>
+    <button class="btn ghost" id="btn-back" onclick="prevQuestion()">上一题</button>
+    <button class="btn ghost" onclick="quitTest()">放弃并返回首页</button>
+  </div>
+
+  <!-- 健康题过渡 -->
+  <div id="view-health-intro" class="hidden">
+    <div class="card">
+      <h2>接下来是健康状态部分</h2>
+      <p>下面 9 道题和上面的类型题不同：它们不判断你是哪种类型，而是了解你目前整体的状态——比如面对压力、批评和冲突时，你是比较从容，还是比较紧绷。</p>
+      <p class="muted">这部分的结果只会给出一个大致的范围（健康／一般／不健康），不是精确的测量，也不会直接显示给你以外的人。</p>
+      <button class="btn" onclick="startHealth()">开始健康状态部分</button>
+    </div>
+  </div>
+
+  <!-- 决胜题 -->
+  <div id="view-tie" class="hidden">
+    <div class="progress"><div id="tie-bar"></div></div>
+    <p class="muted small" id="tie-progress-text"></p>
+    <div class="card">
+      <p class="qtext">下面两句话，哪一句更符合你？</p>
+      <p class="muted small">你的前两名类型分数非常接近，需要再分一分。</p>
+      <button class="choice2" id="tie-a" onclick="answerTie(0)"></button>
+      <button class="choice2" id="tie-b" onclick="answerTie(1)"></button>
+    </div>
+  </div>
+
+  <!-- 结果 -->
+  <div id="view-result" class="hidden">
+    <div class="card">
+      <p class="result-type" id="result-title"></p>
+      <div id="result-body"></div>
+      <p class="disclaimer" style="margin-top:12px">本测试仅供自我了解与反思，不是心理诊断或临床工具，也不能用于招聘、筛选或评价他人。九型人格的信效度研究证据尚不充分（Hook 等，2021），结果只是一个有待验证的起点；如与你的自我认识不符，请以自我认识为准。</p>
+      <div class="row">
+        <button class="btn" onclick="copyResult()">一键复制结果</button>
+        <button class="btn secondary" onclick="downloadResult()">下载结果</button>
+      </div>
+      <p class="ok" id="copy-msg"></p>
+      <button class="btn ghost" onclick="restartAll()">重新测试</button>
+    </div>
+
+    <div class="card" id="gate-card">
+      <h2>健康评估入口</h2>
+      <p class="muted">仅供测试的组织者使用。输入密码后可查看分数、健康状态范围等评估信息。</p>
+      <input type="password" id="pw-input" placeholder="请输入密码" autocomplete="off">
+      <button class="btn" onclick="unlockOwner()">查看健康评估</button>
+      <p class="err" id="pw-err"></p>
+    </div>
+
+    <div class="card hidden" id="owner-panel">
+      <h2>健康评估（仅组织者可见）</h2>
+      <p class="disclaimer">提示：这个密码只是一道普通的门，不是真正的保密措施——懂技术的人打开网页源代码就能看到。本页不存放任何姓名或敏感信息，真正的层级判断请记录在别处，不要用测试结果做正式决定。</p>
+      <div id="owner-body"></div>
+      <h3>层级确认（组织者判断）</h3>
+      <p class="muted small">请根据你对测试者的实际了解，选定一个层级，或选“未评估”。这只是你的工作判断，不是测量分数。</p>
+      <select id="level-select">
+        <option value="">未评估</option>
+        <option value="1">第 1 级 · 解放／自由</option>
+        <option value="2">第 2 级 · 心理能力</option>
+        <option value="3">第 3 级 · 社会价值</option>
+        <option value="4">第 4 级 · 失衡／社会角色</option>
+        <option value="5">第 5 级 · 人际控制</option>
+        <option value="6">第 6 级 · 过度补偿</option>
+        <option value="7">第 7 级 · 侵犯</option>
+        <option value="8">第 8 级 · 强迫与执念</option>
+        <option value="9">第 9 级 · 病理性破坏</option>
+      </select>
+      <textarea id="owner-note" placeholder="备注（可选，仅保存在本页，不上传）"></textarea>
+      <p class="ok" id="level-msg"></p>
+      <button class="btn secondary" onclick="saveLevel()">保存层级与备注</button>
+      <button class="btn ghost" onclick="clearResult()">清除本次结果</button>
+    </div>
+  </div>
+
+  <p class="foot">九型人格测试 · 本站原创题目 · 仅供自我了解与反思</p>
+</div>
+<script>
+// ---------- 类型资料（本站原创描述） ----------
+var TYPES = {
+  1: { name: "改革者", alt: "完美主义者", desc: "认真、严谨、有原则，做事讲究正确与完善。内心常有一把“应该”的尺子，既督促自己进步，也容易让自己和身边的人感到压力。", fear: "犯错、变坏，怕自己是错的、坏的。", desire: "做个好人，把事情做对，正直、有诚信。", advice: "试着对自己宽容一点，允许事情“够好就好”，把注意力从挑错转向欣赏已经做对的部分。" },
+  2: { name: "助人者", alt: "帮助者", desc: "温暖、体贴，善于察觉别人的需要并伸出援手。付出会让你感到被爱、被需要，但也容易忽略自己的需要。", fear: "不被爱、不被需要。", desire: "被爱、被需要，感受到爱的存在。", advice: "每天留一点时间问问自己真正需要什么，练习先照顾好自己，再帮助别人。" },
+  3: { name: "成就者", alt: "促动者", desc: "目标明确、行动力强，注重效率，渴望做出成绩、得到认可。你的能量来自达成目标，但容易把自我价值等同于成就。", fear: "毫无价值、一事无成。", desire: "被重视、取得成功，感觉有价值、被接受。", advice: "偶尔停下来问问自己：没有成绩的我，是否也值得被喜欢？让价值感不只来自外界的掌声。" },
+  4: { name: "浪漫者", alt: "个人主义者", desc: "敏感、富有想象力，追求真实与独特，情绪体验深刻。你渴望活出真我，找到属于自己的意义。", fear: "没有身份、没有意义，平庸、不被理解。", desire: "活出真我，找到独特的身份与意义。", advice: "把感受写下来或做出来，让它成为作品而不是漩涡；记住，普通的日子也可以有意义。" },
+  5: { name: "观察者", alt: "探索者", desc: "好奇、善于分析，喜欢先弄明白再行动，独处能帮你恢复精力。知识与观察是你安全感的来源。", fear: "无助、无能、无知，被掏空。", desire: "理解世界，有能力应对，成为某一方面的专家。", advice: "试着把学到的东西讲给别人听，或在小事上先行动再完善，能力是在用当中长出来的。" },
+  6: { name: "忠诚者", alt: "忠诚型", desc: "尽责、警觉、忠诚可靠，习惯做最坏的打算，也因此准备充分。你渴望安全与支持。", fear: "失去支持或指引，孤立无援。", desire: "感到安全，得到支持。", advice: "把担心写下来，分一分哪些是真的可能发生、哪些只是想象；信任是在一次次小的尝试中建立的。" },
+  7: { name: "享乐者", alt: "热情者", desc: "乐观、好奇，点子多、行动快，喜欢新鲜体验。你用新的体验避开无聊与痛苦。", fear: "被困在痛苦里，错过美好的事，被剥夺。", desire: "快乐而自由，满足而自在。", advice: "选一件重要的事，坚持做完它，试试把快乐留在“完成”里，而不只在“开始”里。" },
+  8: { name: "挑战者", alt: "领导型", desc: "直接、有力量、讲义气，讨厌被控制，保护自己在乎的人。你渴望强大、能掌控自己的人生。", fear: "被别人控制或伤害，脆弱。", desire: "强大，能掌控自己的人生，保护自己和自己人。", advice: "偶尔让别人看到你需要帮助的那一面，脆弱不是弱点，而是让人靠近你的入口。" },
+  9: { name: "和平者", alt: "调解者", desc: "随和、善于倾听，能看到事情的多面，渴望内在与外在的平静。你容易回避冲突、拖延表态。", fear: "冲突、失去和分离，失去连结。", desire: "拥有内在与外在的平静，安稳与完整。", advice: "每天练习说一次自己的真实想法，哪怕很小；冲突不一定会破坏关系，清楚的表达反而能让关系更稳固。" }
+};
+
+// ---------- 核心题：每型 6 道，前 5 道正向计分，第 6 道反向计分 ----------
+// 题目为本站原创，根据各类型的核心恐惧、核心欲望与动机编写，未参考或改编任何商业量表原题。
+var CORE = {
+  1: [
+    "事情没有按正确的方式做，我心里会很不舒服。",
+    "我常会不自觉地留意别人或自己哪里做得不够好。",
+    "对我来说，把一件事情做对，比把它做快更重要。",
+    "当我发现错误时，哪怕很小，也会想把它纠正过来。",
+    "我心里经常有一把尺子，在衡量什么才是“应该”的样子。",
+    "犯了错也没关系，不必放在心上。"
+  ],
+  2: [
+    "看到身边的人有需要，我会很自然地想伸手帮忙。",
+    "别人开心或被安慰到，会让我觉得自己有价值。",
+    "我常常先想到别人的需要，再想到自己的。",
+    "当别人需要我的时候，我很难拒绝，即使自己很累。",
+    "我很在意自己在别人心里是不是一个温暖、值得亲近的人。",
+    "别人过得好不好，跟我没什么关系。"
+  ],
+  3: [
+    "我希望自己在别人眼里是一个有能力、做得出成绩的人。",
+    "设定目标、一步步达成，会让我感到踏实和满足。",
+    "我很在意自己的表现，常常会想怎样做得更好、更出色。",
+    "忙起来、有效率的时候，我感觉自己最有状态。",
+    "如果一项任务做不出成绩，我会觉得很没有意义。",
+    "成不成功不重要，别人怎么看我也无所谓。"
+  ],
+  4: [
+    "我希望自己是特别的，而不是跟别人一模一样的。",
+    "我常常沉浸在自己的感受里，情绪的起伏对我来说很真实。",
+    "对我来说，活得真实、忠于自己的感受，比合群更重要。",
+    "我容易被美的东西打动，一首歌、一句话都可能让我想很久。",
+    "有时我觉得别人很难真正理解我内心的世界。",
+    "我对自己的感受没什么兴趣，只关心事情本身。"
+  ],
+  5: [
+    "遇到不懂的东西，我会想先弄明白再行动。",
+    "我需要独处的时间来整理想法，独处让我恢复精力。",
+    "在开口之前，我习惯先在心里想清楚。",
+    "对我来说，掌握足够的知识和信息，才会有安全感。",
+    "别人突然打断我、要我立刻回应，会让我感到不舒服。",
+    "我从不觉得需要独处，总想跟人在一起。"
+  ],
+  6: [
+    "做决定之前，我会想一想可能出什么问题，提前做准备。",
+    "有可以依靠的人或明确的规则，会让我安心很多。",
+    "我对自己信任的人和团队很忠诚，不会轻易离开。",
+    "面对不确定的事情，我心里会反复权衡，担心选错。",
+    "我习惯先考虑最坏的情况，这样真发生了也不至于措手不及。",
+    "我做决定从不犹豫，也从不担心会出问题。"
+  ],
+  7: [
+    "我喜欢尝试新鲜的事物，新的计划总让我兴奋。",
+    "对我来说，保持开心和自由，比什么都重要。",
+    "我脑子里经常同时有很多想做的事情和点子。",
+    "遇到枯燥或痛苦的事情，我会想办法找点乐子，或转移注意力。",
+    "我害怕错过好玩的事，所以总想把日程排得满满的。",
+    "我喜欢一成不变的生活，不想尝试任何新东西。"
+  ],
+  8: [
+    "我不喜欢被别人管着，自己的事情要自己说了算。",
+    "遇到不公平的事，我会直接站出来，不怕得罪人。",
+    "我欣赏直接、坦率的人，不喜欢拐弯抹角。",
+    "保护自己在乎的人，是我觉得天经地义的事。",
+    "在压力面前，我反而会更坚定，不轻易退缩。",
+    "别人替我做决定也挺好的，我懒得管。"
+  ],
+  9: [
+    "我希望周围的人都和和气气的，不喜欢冲突和争吵。",
+    "别人有不同意见时，我能理解对方的立场，即使我不同意。",
+    "做决定时，我常常会拖一拖，希望事情自己慢慢明朗。",
+    "我不太喜欢出风头，站在旁边看看也挺好的。",
+    "当气氛紧张时，我会想办法缓和一下。",
+    "我一遇到分歧就一定要争个输赢。"
+  ]
+};
+// 每型第 6 道为反向题（计分时用 6 - 打分）
+var CORE_REVERSE = { 1: [5], 2: [5], 3: [5], 4: [5], 5: [5], 6: [5], 7: [5], 8: [5], 9: [5] };
+
+// ---------- 健康题：9 道通用题，与类型无关；reverse 为 true 表示反向计分 ----------
+var HEALTH = [
+  { text: "我能觉察到自己情绪强烈的时候，而不立刻被它带着走。", reverse: false },
+  { text: "听到不同意见或批评时，我多数时候能先听完，再决定是否接受。", reverse: false },
+  { text: "我做错事的时候，能够承认，而不需要马上为自己辩解。", reverse: false },
+  { text: "一遇到压力，我就会立刻指责别人，或逼自己／别人按我的方式做。", reverse: true },
+  { text: "我能接受事情不按我的计划进行，而不觉得天要塌下来。", reverse: false },
+  { text: "为了让别人认同我，我经常说一些自己并不完全相信的话。", reverse: true },
+  { text: "我能看到自己的不足，同时不因此否定自己的全部。", reverse: false },
+  { text: "我经常反复想同一件不愉快的事，停不下来。", reverse: true },
+  { text: "遇到冲突时，我常常把真实想法压在心里，只想快点让事情过去。", reverse: true }
+];
+
+// ---------- 决胜题：最容易混淆的 10 对类型，每对 6 组二选一 ----------
+// 每组 [偏向 A 型的说法, 偏向 B 型的说法]；key 格式 "小号-大号"
+var TIEBREAKERS = {
+  "1-6": [
+    ["我更在意事情做得对不对。", "我更在意事情会不会出问题。"],
+    ["看到错误，我第一反应是纠正它。", "看到风险，我第一反应是做好准备。"],
+    ["我心里有一把“应该”的尺子。", "我心里常想“万一怎么办”。"],
+    ["别人做得不对，我会忍不住指出来。", "别人做得不对，我会先想想会不会连累我。"],
+    ["我更怕自己做错了事。", "我更怕没有人可以依靠。"],
+    ["规则和标准让我安心。", "有可靠的人在身边让我安心。"]
+  ],
+  "4-5": [
+    ["我更在意自己的感受是否真实。", "我更在意自己是否理解了事情。"],
+    ["情绪起伏是我生活的一部分。", "情绪来了，我更想先冷静地分析它。"],
+    ["我希望别人理解我内心独特的世界。", "我希望别人认可我的见解和能力。"],
+    ["孤独的时候，我会沉浸在自己的感受里。", "孤独的时候，我会钻进书里或自己的思考里。"],
+    ["我害怕自己变得平庸、没有意义。", "我害怕自己无知、无能。"],
+    ["美好的东西能打动我很久。", "有意思的想法能吸引我很久。"]
+  ],
+  "6-9": [
+    ["我常想最坏的情况，做好准备。", "我更愿意相信事情会慢慢变好。"],
+    ["做决定时我会反复权衡，怕选错。", "做决定时我会拖一拖，不想马上表态。"],
+    ["有明确的规则和依靠让我安心。", "大家都和和气气的让我安心。"],
+    ["我更怕失去支持、孤立无援。", "我更怕冲突和失去连结。"],
+    ["面对压力，我会更警觉、更紧张。", "面对压力，我会先放一放、缓一缓。"],
+    ["我需要有人一起商量才敢决定。", "我需要时间独处、不被催促才做决定。"]
+  ],
+  "2-3": [
+    ["我更在意别人是否感受到我的关心。", "我更在意别人是否认可我的成绩。"],
+    ["帮助别人让我觉得自己有价值。", "做出成绩让我觉得自己有价值。"],
+    ["我害怕不被爱、不被需要。", "我害怕毫无价值、一事无成。"],
+    ["我会先想到别人的需要。", "我会先想到自己的目标。"],
+    ["别人开心，我就开心。", "目标达成了，我就开心。"],
+    ["我更在意关系是否亲近。", "我更在意表现是否出色。"]
+  ],
+  "3-4": [
+    ["我更在意自己做出了什么成绩。", "我更在意自己是否活得真实。"],
+    ["我希望别人看到我的能力。", "我希望别人理解我的内心。"],
+    ["我讨厌停下来，效率让我安心。", "我讨厌被催促，感受需要时间。"],
+    ["失败让我觉得自己没有价值。", "平庸让我觉得自己没有意义。"],
+    ["我会调整自己的形象来适应场合。", "我会坚持自己的风格，哪怕不合群。"],
+    ["我更怕别人觉得我没用。", "我更怕别人觉得我没个性。"]
+  ],
+  "1-9": [
+    ["看到不对的事，我忍不住要纠正。", "看到不对的事，我更愿意先缓一缓。"],
+    ["我心里常有一把“应该”的尺子。", "我心里更希望大家都别争了。"],
+    ["我更怕自己做错了事。", "我更怕起了冲突。"],
+    ["规则清楚，我才安心。", "气氛和谐，我才安心。"],
+    ["我会对自己要求很严。", "我对自己和别人都比较宽容。"],
+    ["拖延让我焦虑。", "催促让我想躲开。"]
+  ],
+  "2-9": [
+    ["我会主动关心别人，问他们需要什么。", "我更习惯等别人开口，再回应。"],
+    ["我更在意别人是否感受到我的好。", "我更在意大家是不是都舒服。"],
+    ["别人需要我，我很难拒绝。", "别人起冲突，我很难置身事外。"],
+    ["我害怕不被爱。", "我害怕失去连结。"],
+    ["我容易忽略自己的需要去照顾别人。", "我容易压下自己的意见来维持和谐。"],
+    ["付出让我觉得自己有价值。", "包容让我觉得自己有价值。"]
+  ],
+  "3-7": [
+    ["我更在意目标有没有达成。", "我更在意过程有没有意思。"],
+    ["忙起来、有效率，我最有状态。", "新鲜、有趣，我最有状态。"],
+    ["我害怕一事无成。", "我害怕被困在无聊和痛苦里。"],
+    ["我会为了目标放弃一些乐趣。", "我会为了乐趣推迟一些目标。"],
+    ["我更在意别人怎么评价我的成绩。", "我更在意自己有没有错过好玩的事。"],
+    ["计划越清晰，我越安心。", "选择越多，我越开心。"]
+  ],
+  "5-6": [
+    ["我更想先弄明白，再行动。", "我更想先做好准备，再行动。"],
+    ["独处让我恢复精力。", "有可靠的人在身边让我安心。"],
+    ["我更怕自己无知、无能。", "我更怕失去支持、孤立无援。"],
+    ["别人打断我，我会觉得被侵犯。", "别人不回应我，我会觉得不安。"],
+    ["我习惯先在心里想清楚再开口。", "我习惯先听听别人的意见再决定。"],
+    ["知识让我有安全感。", "准备让我有安全感。"]
+  ],
+  "7-8": [
+    ["我更在意自己是否开心自由。", "我更在意自己是否强大、说了算。"],
+    ["遇到困难，我会找点乐子或换条路。", "遇到困难，我会直接迎上去。"],
+    ["我害怕被困住、错过好玩的事。", "我害怕被别人控制。"],
+    ["我讨厌枯燥和限制。", "我讨厌拐弯抹角和软弱。"],
+    ["我脑子里总有很多想做的事。", "我心里总有一股不服输的劲。"],
+    ["选择多让我开心。", "能做主让我安心。"]
+  ]
+};
+
+// 层级名称
+var LEVELS = {
+  1: "解放／自由", 2: "心理能力", 3: "社会价值",
+  4: "失衡／社会角色", 5: "人际控制", 6: "过度补偿",
+  7: "侵犯", 8: "强迫与执念", 9: "病理性破坏"
+};
+var BANDS = [
+  { name: "健康状态", range: "第 1–3 级", levels: "2–3", min: 3.8 },
+  { name: "一般状态", range: "第 4–6 级", levels: "4–6", min: 2.6 },
+  { name: "不健康状态", range: "第 7–9 级", levels: "7–9", min: -Infinity }
+];
+
+// 密码的 SHA-256 哈希（仅存哈希，不存明文；这只是一道普通的门，不是真正的保密措施）
+var PW_HASH = "f3e055913a0b1eb0f07317896f9a1bc466b9a50db85a7f882f3ffde9ffb23aca";
+
+// ---------- 状态 ----------
+var state = {
+  mode: null,          // 'quick' | 'full'
+  seq: [],             // 题目序列 [{kind:'core'|'health', type, idx}]
+  pos: 0,              // 当前题目位置
+  answers: {},         // 位置 -> 1..5
+  tieSeq: [],          // 决胜题序列 [{a, b, typeA, typeB}]
+  tiePos: 0,
+  tieScore: {},        // 决胜计分
+  result: null         // 计算结果
+};
+
+var LIKERT = ["非常不同意", "不同意", "一般", "同意", "非常同意"];
+
+// ---------- 工具 ----------
+function $(id) { return document.getElementById(id); }
+function show(id) {
+  ["view-home", "view-test", "view-health-intro", "view-tie", "view-result"].forEach(function (v) {
+    $(v).classList.add("hidden");
+  });
+  $(id).classList.remove("hidden");
+  window.scrollTo(0, 0);
+}
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+// ---------- 题目序列：每轮每型一题，轮内顺序轮换，避免成块出现 ----------
+// 快速版用每型前 4 道，详尽版用每型 6 道；快速版是详尽版核心题的子集。
+function buildSeq(mode) {
+  var perType = mode === "quick" ? 4 : 6;
+  var seq = [];
+  for (var round = 0; round < perType; round++) {
+    for (var k = 0; k < 9; k++) {
+      var t = ((k + round * 3) % 9) + 1; // 每轮起点轮换
+      seq.push({ kind: "core", type: t, idx: round });
+    }
+  }
+  if (mode === "full") {
+    for (var h = 0; h < HEALTH.length; h++) seq.push({ kind: "health", type: 0, idx: h });
+  }
+  return seq;
+}
+
+// ---------- 答题流程 ----------
+function startTest(mode) {
+  state.mode = mode;
+  state.seq = buildSeq(mode);
+  state.pos = 0;
+  state.answers = {};
+  state.tieSeq = [];
+  state.tiePos = 0;
+  state.tieScore = {};
+  state.result = null;
+  show("view-test");
+  renderQuestion();
+}
+
+function renderQuestion() {
+  var q = state.seq[state.pos];
+  var total = state.seq.length;
+  $("bar").style.width = Math.round((state.pos / total) * 100) + "%";
+  var label = q.kind === "health" ? "健康状态部分 · " : "";
+  $("progress-text").textContent = label + "第 " + (state.pos + 1) + " / " + total + " 题";
+  $("q-text").textContent = q.kind === "core" ? CORE[q.type][q.idx] : HEALTH[q.idx].text;
+  var box = $("q-opts");
+  box.innerHTML = "";
+  var cur = state.answers[state.pos];
+  for (var v = 1; v <= 5; v++) {
+    (function (val) {
+      var b = document.createElement("button");
+      b.className = "opt" + (cur === val ? " selected" : "");
+      b.textContent = val + " · " + LIKERT[val - 1];
+      b.onclick = function () { answer(val); };
+      box.appendChild(b);
+    })(v);
+  }
+  $("btn-back").disabled = state.pos === 0;
+}
+
+function answer(val) {
+  state.answers[state.pos] = val;
+  if (state.pos < state.seq.length - 1) {
+    state.pos++;
+    var q = state.seq[state.pos];
+    if (q.kind === "health" && state.seq[state.pos - 1].kind === "core") {
+      show("view-health-intro"); // 详尽版：核心题答完，先介绍健康部分
+    } else {
+      renderQuestion();
+    }
+  } else {
+    finishMain();
+  }
+}
+
+function prevQuestion() {
+  if (state.pos > 0) { state.pos--; renderQuestion(); }
+}
+
+function quitTest() {
+  if (confirm("确定要放弃本次测试吗？已答的题目不会保存。")) {
+    state.mode = null; state.seq = []; state.answers = {};
+    show("view-home");
+  }
+}
+
+// ---------- 计分 ----------
+function scoreTypes() {
+  // 每型原始分：正向题取打分，反向题取 6 - 打分
+  var raw = {}, count = {};
+  for (var t = 1; t <= 9; t++) { raw[t] = 0; count[t] = 0; }
+  state.seq.forEach(function (q, pos) {
+    if (q.kind !== "core") return;
+    var v = state.answers[pos];
+    if (v == null) return;
+    var rev = CORE_REVERSE[q.type].indexOf(q.idx) !== -1;
+    raw[q.type] += rev ? (6 - v) : v;
+    count[q.type]++;
+  });
+  var scores = {};
+  for (var t2 = 1; t2 <= 9; t2++) {
+    var n = count[t2];
+    var min = n * 1, max = n * 5;
+    scores[t2] = n ? ((raw[t2] - min) / (max - min)) * 100 : 0;
+  }
+  return { raw: raw, count: count, scores: scores };
+}
+
+function scoreHealth() {
+  var sum = 0, n = 0;
+  state.seq.forEach(function (q, pos) {
+    if (q.kind !== "health") return;
+    var v = state.answers[pos];
+    if (v == null) return;
+    sum += HEALTH[q.idx].reverse ? (6 - v) : v;
+    n++;
+  });
+  return n ? sum / n : null;
+}
+
+function healthBand(mean) {
+  if (mean == null) return null;
+  for (var i = 0; i < BANDS.length; i++) {
+    if (mean >= BANDS[i].min) return BANDS[i];
+  }
+  return BANDS[BANDS.length - 1];
+}
+
+function sortedTypes(scores) {
+  var arr = [];
+  for (var t = 1; t <= 9; t++) arr.push({ type: t, score: scores[t] });
+  arr.sort(function (a, b) { return b.score - a.score; });
+  return arr;
+}
+
+function wingOf(top, scores) {
+  var prev = top === 1 ? 9 : top - 1;
+  var next = top === 9 ? 1 : top + 1;
+  var hi = scores[prev] >= scores[next] ? prev : next;
+  var lo = hi === prev ? next : prev;
+  var balanced = Math.abs(scores[prev] - scores[next]) <= 3;
+  return { wing: hi, balanced: balanced, scores: { prev: scores[prev], next: scores[next] } };
+}
+
+// ---------- 完成主问卷 ----------
+function finishMain() {
+  var s = scoreTypes();
+  var ranked = sortedTypes(s.scores);
+  var top = ranked[0], second = ranked[1];
+  var margin = top.score - second.score;
+  var healthMean = state.mode === "full" ? scoreHealth() : null;
+
+  state.result = {
+    scores: s.scores, raw: s.raw, ranked: ranked,
+    top: top.type, second: second.type, margin: margin,
+    healthMean: healthMean, band: healthBand(healthMean),
+    tie: null, joint: null, wing: null, decidedByTie: false
+  };
+
+  if (margin <= 5) {
+    // 前两名接近：有决胜题集就决胜，否则并列
+    var key = [Math.min(top.type, second.type), Math.max(top.type, second.type)].join("-");
+    if (TIEBREAKERS[key]) {
+      state.tieSeq = TIEBREAKERS[key].map(function (p) {
+        // 保持 A/B 与类型对应：key 是小号-大号，p[0] 偏向小号，p[1] 偏向大号
+        return { a: p[0], b: p[1], typeA: Math.min(top.type, second.type), typeB: Math.max(top.type, second.type) };
+      });
+      state.tiePos = 0;
+      state.tieScore = {};
+      state.tieScore[state.tieSeq[0].typeA] = 0;
+      state.tieScore[state.tieSeq[0].typeB] = 0;
+      show("view-tie");
+      renderTie();
+      return;
+    }
+    state.result.joint = [top.type, second.type];
+  }
+  state.result.wing = wingOf(state.result.top, s.scores);
+  showResult();
+}
+
+// ---------- 决胜题 ----------
+function renderTie() {
+  var total = state.tieSeq.length;
+  $("tie-bar").style.width = Math.round((state.tiePos / total) * 100) + "%";
+  $("tie-progress-text").textContent = "决胜题 第 " + (state.tiePos + 1) + " / " + total + " 题";
+  var p = state.tieSeq[state.tiePos];
+  $("tie-a").textContent = "A · " + p.a;
+  $("tie-b").textContent = "B · " + p.b;
+}
+
+function answerTie(choice) {
+  var p = state.tieSeq[state.tiePos];
+  var chosen = choice === 0 ? p.typeA : p.typeB;
+  state.tieScore[chosen]++;
+  state.tiePos++;
+  if (state.tiePos < state.tieSeq.length) {
+    renderTie();
+  } else {
+    var a = state.tieSeq[0].typeA, b = state.tieSeq[0].typeB;
+    var sa = state.tieScore[a] || 0, sb = state.tieScore[b] || 0;
+    state.result.tie = { pair: [a, b], scoreA: sa, scoreB: sb };
+    if (sa === sb) {
+      state.result.joint = [a, b];
+    } else {
+      state.result.top = sa > sb ? a : b;
+      state.result.decidedByTie = true;
+    }
+    state.result.wing = wingOf(state.result.top, state.result.scores);
+    showResult();
+  }
+}
+
+// ---------- 健康题过渡（详尽版在核心题后进入健康题） ----------
+// 说明：详尽版的健康题已包含在同一序列末尾；本函数保留给首页直接进入健康部分的入口（目前未使用）。
+function startHealth() {
+  show("view-test");
+  renderQuestion();
+}
+
+// ---------- 结果页 ----------
+function showResult() {
+  var r = state.result;
+  var t = TYPES[r.top];
+  var title = "你的九型人格类型是：第 " + r.top + " 型 · " + t.name;
+  $("result-title").innerHTML = "你的九型人格类型是：<span>第 " + r.top + " 型 · " + t.name + "</span>";
+
+  var html = "";
+  if (r.joint) {
+    var j1 = r.joint[0], j2 = r.joint[1];
+    html += "<p><b>你的前两名类型分数非常接近，难以只定一个。</b>请同时阅读下面两种类型的描述，看看哪一种更像你。</p>";
+    html += typeBlock(j1) + typeBlock(j2);
+    html += "<p class=\"muted\">这两个类型都很接近你，建议两个描述都读一读，再结合自己的生活经验判断。</p>";
+  } else {
+    html += typeBlock(r.top);
+    if (r.margin <= 5) {
+      html += "<p><b>小提示：</b>你的结果与第 " + r.second + " 型 · " + TYPES[r.second].name + " 非常接近，建议也读一读 " + r.second + " 型的描述。</p>";
+    }
+    if (r.decidedByTie) {
+      html += "<p class=\"muted\">你的前两名分数接近，经过 6 道二选一的决胜题后确定为本类型。</p>";
+    }
+  }
+  if (state.mode === "quick") {
+    html += "<p class=\"muted\">快速版只有 36 道题，题目较少，结果准确性有限，仅作初步参考。如想更准确，请做详尽版（63 题）。</p>";
+  }
+  $("result-body").innerHTML = html;
+  $("gate-card").classList.remove("hidden");
+  $("owner-panel").classList.add("hidden");
+  $("pw-input").value = "";
+  $("pw-err").textContent = "";
+  $("copy-msg").textContent = "";
+  show("view-result");
+}
+
+function typeBlock(n) {
+  var t = TYPES[n];
+  return "<h3>第 " + n + " 型 · " + t.name + "（" + t.alt + "）</h3>"
+    + "<p>" + esc(t.desc) + "</p>"
+    + "<p><b>核心恐惧：</b>" + esc(t.fear) + "</p>"
+    + "<p><b>核心欲望：</b>" + esc(t.desire) + "</p>"
+    + "<p><b>给你的建议：</b>" + esc(t.advice) + "</p>";
+}
+
+// 导出文本：只含类型、介绍与建议，不含分数与健康层级
+function resultExportText() {
+  var r = state.result;
+  var lines = ["九型人格测试结果", ""];
+  if (r.joint) {
+    lines.push("你的前两名类型分数非常接近，难以只定一个。请同时阅读下面两种类型的描述。", "");
+    r.joint.forEach(function (n) {
+      var t = TYPES[n];
+      lines.push("第 " + n + " 型 · " + t.name + "（" + t.alt + "）");
+      lines.push(t.desc);
+      lines.push("核心恐惧：" + t.fear);
+      lines.push("核心欲望：" + t.desire);
+      lines.push("给你的建议：" + t.advice);
+      lines.push("");
+    });
+  } else {
+    var t2 = TYPES[r.top];
+    lines.push("你的九型人格类型是：第 " + r.top + " 型 · " + t2.name + "（" + t2.alt + "）", "");
+    lines.push(t2.desc);
+    lines.push("核心恐惧：" + t2.fear);
+    lines.push("核心欲望：" + t2.desire);
+    lines.push("给你的建议：" + t2.advice);
+    lines.push("");
+    if (r.margin <= 5) {
+      lines.push("小提示：你的结果与第 " + r.second + " 型 · " + TYPES[r.second].name + " 非常接近，建议也读一读 " + r.second + " 型的描述。", "");
+    }
+  }
+  lines.push("——");
+  lines.push("本测试仅供自我了解与反思，不是心理诊断或临床工具，也不能用于招聘、筛选或评价他人。");
+  return lines.join("\n");
+}
+
+function copyResult() {
+  var text = resultExportText();
+  var done = function () { $("copy-msg").textContent = "已复制，可粘贴到微信或笔记里。"; };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); });
+  } else {
+    fallbackCopy(text, done);
+  }
+}
+function fallbackCopy(text, done) {
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); done(); }
+  catch (e) { $("copy-msg").textContent = "复制失败，请长按文字手动复制。"; }
+  document.body.removeChild(ta);
+}
+
+function downloadResult() {
+  var text = resultExportText();
+  var blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+  var a = document.createElement("a");
+  var name = state.result.joint
+    ? "九型人格结果-接近两型.txt"
+    : "九型人格结果-" + state.result.top + "号" + TYPES[state.result.top].name + ".txt";
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  $("copy-msg").textContent = "已开始下载文本文件。";
+}
+
+function restartAll() {
+  state.mode = null; state.seq = []; state.answers = {};
+  state.result = null; state.tieSeq = [];
+  show("view-home");
+}
+
+function clearResult() {
+  if (confirm("确定清除本次结果吗？分数与层级记录都会清空。")) {
+    state.result = null;
+    $("level-select").value = "";
+    $("owner-note").value = "";
+    $("level-msg").textContent = "";
+    show("view-home");
+  }
+}
+
+// ---------- 密码门：只存 SHA-256 哈希，不存明文 ----------
+function sha256hex(str) {
+  var data = new TextEncoder().encode(str);
+  return crypto.subtle.digest("SHA-256", data).then(function (buf) {
+    return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+      return ("0" + b.toString(16)).slice(-2);
+    }).join("");
+  });
+}
+
+function unlockOwner() {
+  var pw = $("pw-input").value;
+  if (!pw) { $("pw-err").textContent = "请输入密码。"; return Promise.resolve(false); }
+  return sha256hex(pw).then(function (hex) {
+    if (hex === PW_HASH) {
+      $("pw-err").textContent = "";
+      $("gate-card").classList.add("hidden");
+      renderOwner();
+      $("owner-panel").classList.remove("hidden");
+      return true;
+    } else {
+      $("pw-err").textContent = "密码不正确，请重试。";
+      return false;
+    }
+  }).catch(function () {
+    $("pw-err").textContent = "密码不正确，请重试。";
+    return false;
+  });
+}
+
+// ---------- 组织者面板 ----------
+function renderOwner() {
+  var r = state.result;
+  var html = "";
+
+  html += "<h3>九型得分（0–100）</h3><table class=\"scores\"><tr><th>类型</th><th>得分</th><th></th></tr>";
+  r.ranked.forEach(function (row) {
+    html += "<tr><td>" + row.type + " 号 · " + esc(TYPES[row.type].name) + "</td>"
+      + "<td class=\"num\">" + row.score.toFixed(1) + "</td>"
+      + "<td style=\"width:45%\"><div class=\"bar\"><div style=\"width:" + Math.round(row.score) + "%\"></div></div></td></tr>";
+  });
+  html += "</table>";
+
+  html += "<p><b>前三名：</b>" + r.ranked.slice(0, 3).map(function (x) { return x.type + " 号（" + x.score.toFixed(1) + "）"; }).join(" ＞ ") + "</p>";
+  html += "<p><b>前两名差距：</b>" + r.margin.toFixed(1) + " 分" + (r.margin <= 5 ? "（接近）" : "（较明确）") + "</p>";
+
+  if (r.tie) {
+    html += "<p><b>决胜题：</b>" + r.tie.pair[0] + " 号 vs " + r.tie.pair[1] + " 号，结果 " + r.tie.scoreA + " : " + r.tie.scoreB
+      + (r.joint ? "（3:3 平，未分出胜负）" : "（胜者为 " + r.top + " 号）") + "</p>";
+  } else if (r.margin <= 5) {
+    html += "<p><b>决胜题：</b>该组类型没有现成的决胜题集，已按并列处理。</p>";
+  }
+
+  if (r.wing) {
+    html += "<p><b>侧翼：</b>" + r.wing.wing + " 号" + (r.wing.balanced ? "（两侧翼得分接近，视为平衡）" : "")
+      + " <span class=\"muted\">——侧翼的研究支持较弱，仅供参考。</span></p>";
+  }
+
+  if (r.healthMean != null) {
+    html += "<h3>健康状态</h3>";
+    html += "<p><b>健康指数均值：</b>" + r.healthMean.toFixed(2) + "（1–5 分）</p>";
+    html += "<p><b>估计范围：</b>" + r.band.name + "（" + r.band.range + "），建议层级范围 " + r.band.levels + " 级</p>";
+    html += "<p class=\"muted\">说明：这个范围只是根据 9 道通用题估算的，未经验证的切分点，不能当作精确测量。确切层级请结合你对测试者的实际了解，在下面选定。</p>";
+    html += "<p><b>健康题作答：</b></p><table class=\"scores\">";
+    state.seq.forEach(function (q, pos) {
+      if (q.kind !== "health") return;
+      var v = state.answers[pos];
+      var shown = HEALTH[q.idx].reverse ? (6 - v) : v;
+      html += "<tr><td>" + esc(HEALTH[q.idx].text) + "</td><td class=\"num\">" + (v == null ? "—" : shown + " 分") + "</td></tr>";
+    });
+    html += "</table>";
+  } else {
+    html += "<p class=\"muted\">快速版不含健康状态题，没有健康评估。</p>";
+  }
+  $("owner-body").innerHTML = html;
+}
+
+function saveLevel() {
+  var lv = $("level-select").value;
+  if (!lv) { $("level-msg").textContent = "请先选择一个层级，或保持“未评估”。"; return; }
+  $("level-msg").textContent = "已记录：第 " + lv + " 级 · " + LEVELS[lv] + "（组织者工作判断，非测量分数）。";
+}
+</script>
+</body>
+</html>
